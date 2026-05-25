@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Portfolio — IT Enthusiast & Web Developer</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          serif: ['"Instrument Serif"', 'serif'],
+        },
+        colors: {
+          ink: {
+            950: '#07090f',
+            900: '#0b0e16',
+            800: '#11151f',
+            700: '#1a2030',
+            600: '#262d40',
+          },
+          frost: {
+            50:  '#f3f5fb',
+            200: '#cdd3e3',
+            400: '#8a93ab',
+            500: '#6b7388',
+          },
+          volt: '#5b8cff',
+          cyan: '#22d3ee',
+          plum: '#a78bfa',
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  :root{
+    --ink-950:#07090f; --ink-900:#0b0e16; --ink-800:#11151f;
+    --volt:#5b8cff; --cyan:#22d3ee; --plum:#a78bfa;
+  }
+  html,body{ background:var(--ink-950); color:#e6e9f2; }
+  body{
+    font-family:"Space Grotesk", system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* subtle film grain */
+  .grain::before{
+    content:""; position:fixed; inset:-50%; pointer-events:none; z-index:1;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity:.5; mix-blend-mode:overlay;
+  }
+  /* grid backdrop */
+  .grid-bg{
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .radial-glow{
+    background:
+      radial-gradient(60% 50% at 20% 10%, rgba(91,140,255,.22) 0%, transparent 60%),
+      radial-gradient(40% 40% at 90% 30%, rgba(34,211,238,.16) 0%, transparent 60%),
+      radial-gradient(50% 50% at 50% 100%, rgba(167,139,250,.14) 0%, transparent 60%);
+  }
+  .text-gradient{
+    background: linear-gradient(100deg, #ffffff 0%, #cdd6ff 35%, #5b8cff 60%, #22d3ee 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    background-size: 200% 100%;
+    animation: gradientShift 8s ease-in-out infinite;
+  }
+  @keyframes gradientShift{
+    0%,100%{ background-position: 0% 50%; }
+    50%{ background-position: 100% 50%; }
+  }
+
+  /* floating blobs */
+  .blob{
+    position:absolute; border-radius:50%;
+    filter: blur(60px); opacity:.55; pointer-events:none;
+    animation: floaty 14s ease-in-out infinite;
+  }
+  @keyframes floaty{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(20px,-30px) scale(1.08); }
+  }
+  @keyframes floatyB{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(-30px,20px) scale(.95); }
+  }
+
+  /* caret blink for typing */
+  .caret{
+    display:inline-block; width:.55ch; height:1em; background:#5b8cff;
+    margin-left:6px; vertical-align:-0.12em; animation: blink 1s steps(2) infinite;
+    box-shadow: 0 0 12px rgba(91,140,255,.7);
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* reveal */
+  .reveal{ opacity:0; transform: translateY(24px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in{ opacity:1; transform: translateY(0); }
+  .reveal[data-delay="1"]{ transition-delay:.08s }
+  .reveal[data-delay="2"]{ transition-delay:.16s }
+  .reveal[data-delay="3"]{ transition-delay:.24s }
+  .reveal[data-delay="4"]{ transition-delay:.32s }
+  .reveal[data-delay="5"]{ transition-delay:.40s }
+  .reveal[data-delay="6"]{ transition-delay:.48s }
+
+  /* hairline */
+  .hairline{ height:1px; background: linear-gradient(to right, transparent, rgba(255,255,255,.18), transparent); }
+
+  /* skill bar shimmer */
+  .bar-fill{
+    background: linear-gradient(90deg, var(--volt) 0%, var(--cyan) 100%);
+    position:relative; overflow:hidden;
+  }
+  .bar-fill::after{
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+    transform: translateX(-100%); animation: shimmer 2.6s ease-in-out infinite;
+  }
+  @keyframes shimmer{ 60%,100%{ transform: translateX(100%); } }
+
+  /* card hover */
+  .proj-card{ transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s; }
+  .proj-card:hover{ transform: translateY(-6px); }
+  .proj-card:hover .proj-shot{ transform: scale(1.04); }
+  .proj-shot{ transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+
+  /* nav active dot */
+  .nav-link{ position:relative; }
+  .nav-link[data-active="true"]::after{
+    content:""; position:absolute; left:50%; bottom:-8px; transform:translateX(-50%);
+    width:6px; height:6px; border-radius:50%;
+    background: var(--volt); box-shadow: 0 0 12px var(--volt);
+  }
+
+  /* button glow */
+  .btn-primary{
+    background: linear-gradient(135deg, #5b8cff 0%, #22d3ee 100%);
+    box-shadow: 0 8px 30px rgba(91,140,255,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+  }
+  .btn-primary:hover{ transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 14px 40px rgba(91,140,255,.5); }
+  .btn-primary:active{ transform: translateY(0); }
+
+  .btn-ghost{
+    border:1px solid rgba(255,255,255,.14);
+    transition: border-color .25s, background .25s, transform .25s;
+  }
+  .btn-ghost:hover{ border-color: rgba(91,140,255,.7); background: rgba(91,140,255,.08); transform: translateY(-2px); }
+
+  /* filter pills */
+  .pill{
+    border:1px solid rgba(255,255,255,.10);
+    transition: all .25s ease;
+  }
+  .pill:hover{ border-color: rgba(91,140,255,.55); color:#fff; }
+  .pill[data-on="true"]{
+    background: linear-gradient(135deg, rgba(91,140,255,.18), rgba(34,211,238,.18));
+    border-color: rgba(91,140,255,.7);
+    color:#fff;
+  }
+
+  /* glass nav */
+  .glass{
+    background: rgba(11,14,22,.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+
+  /* focus */
+  a:focus-visible, button:focus-visible{
+    outline: 2px solid #5b8cff; outline-offset: 3px; border-radius: 8px;
+  }
+
+  /* marquee tape */
+  .tape{
+    background: linear-gradient(90deg, rgba(91,140,255,.06), rgba(34,211,238,.06));
+    border-top:1px solid rgba(255,255,255,.06);
+    border-bottom:1px solid rgba(255,255,255,.06);
+    overflow:hidden; white-space:nowrap;
+  }
+  .tape-track{
+    display:inline-flex; gap:48px; padding:14px 0;
+    animation: scroll 28s linear infinite;
+  }
+  @keyframes scroll{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+
+  /* avatar placeholder gradient */
+  .avatar-glyph{
+    background:
+      radial-gradient(80% 80% at 30% 20%, rgba(91,140,255,.95), transparent 60%),
+      radial-gradient(80% 80% at 80% 80%, rgba(34,211,238,.9), transparent 60%),
+      linear-gradient(135deg, #1a2030, #0b0e16);
+  }
+
+  /* project art variants */
+  .art-a{
+    background:
+      radial-gradient(80% 80% at 20% 20%, rgba(91,140,255,.55), transparent 60%),
+      radial-gradient(80% 80% at 80% 80%, rgba(34,211,238,.45), transparent 60%),
+      linear-gradient(135deg, #11151f, #1a2030);
+  }
+  .art-b{
+    background:
+      radial-gradient(70% 70% at 80% 20%, rgba(167,139,250,.55), transparent 60%),
+      radial-gradient(80% 80% at 20% 80%, rgba(91,140,255,.4), transparent 60%),
+      linear-gradient(135deg, #11151f, #1a2030);
+  }
+  .art-c{
+    background:
+      radial-gradient(80% 80% at 50% 30%, rgba(34,211,238,.45), transparent 60%),
+      radial-gradient(70% 70% at 20% 90%, rgba(167,139,250,.35), transparent 60%),
+      linear-gradient(135deg, #11151f, #1a2030);
+  }
+  .art-d{
+    background:
+      radial-gradient(70% 70% at 20% 30%, rgba(91,140,255,.45), transparent 60%),
+      radial-gradient(70% 70% at 80% 70%, rgba(34,211,238,.45), transparent 60%),
+      linear-gradient(135deg, #11151f, #1a2030);
+  }
+
+  /* contact card hover */
+  .contact-card{ transition: transform .35s ease, border-color .35s ease, background .35s ease; }
+  .contact-card:hover{ transform: translateY(-4px); border-color: rgba(91,140,255,.6); background: rgba(91,140,255,.06); }
+
+  /* status dot */
+  .live-dot{
+    width:8px; height:8px; border-radius:50%; background:#22d3ee;
+    box-shadow: 0 0 0 0 rgba(34,211,238,.7);
+    animation: ping 2s ease-out infinite;
+  }
+  @keyframes ping{
+    0%{ box-shadow: 0 0 0 0 rgba(34,211,238,.7); }
+    70%{ box-shadow: 0 0 0 10px rgba(34,211,238,0); }
+    100%{ box-shadow: 0 0 0 0 rgba(34,211,238,0); }
+  }
+
+  .scrollbar-thin::-webkit-scrollbar{ width:8px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb{ background: rgba(255,255,255,.08); border-radius:4px; }
+</style>
+</head>
+
+<body class="grain">
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" data-presets="env,react">
+  const { useState, useEffect, useRef, useMemo } = React;
+
+  /* ---------- DATA ---------- */
+  const NAME = "Johanes Christ. T";
+  const ROLES = ["IT Enthusiast", "Web Developer", "Selalu Belajar Hal Baru"];
+
+  const NAV = [
+    { id: "home",     label: "Beranda" },
+    { id: "about",    label: "Tentang" },
+    { id: "projects", label: "Projects" },
+    { id: "contact",  label: "Kontak" },
+  ];
+
+  const SKILLS = [
+    { name: "HTML / CSS",   level: 80, glyph: "</>" },
+    { name: "JavaScript",   level: 65, glyph: "JS"  },
+    { name: "Python",       level: 50, glyph: "Py"  },
+    { name: "Git",          level: 70, glyph: "⎇"  },
+    { name: "Linux",        level: 60, glyph: "$_"  },
+    { name: "React",        level: 40, glyph: "⚛"  },
+  ];
+
+  const PROJECTS = [
+    {
+      id: 1,
+      title: "Portfolio Website",
+      desc: "Website portfolio personal dengan desain modern, motion halus, dan layout responsif end-to-end.",
+      tags: ["HTML", "CSS", "JavaScript"],
+      category: "Web",
+      art: "art-a",
+      year: "2025",
+    },
+    {
+      id: 2,
+      title: "Todo List App",
+      desc: "Aplikasi task manager dengan CRUD lengkap, filter prioritas, dan persistensi via localStorage.",
+      tags: ["JavaScript", "CSS", "LocalStorage"],
+      category: "App",
+      art: "art-b",
+      year: "2025",
+    },
+    {
+      id: 3,
+      title: "Landing Page Bisnis",
+      desc: "Landing page responsif untuk klien UMKM — fokus pada konversi, kecepatan, dan UI modern.",
+      tags: ["HTML", "CSS", "Responsive"],
+      category: "Web",
+      art: "art-c",
+      year: "2024",
+    },
+    {
+      id: 4,
+      title: "Weather CLI",
+      desc: "Aplikasi terminal kecil untuk cek cuaca lewat API publik. Dipakai harian di Linux.",
+      tags: ["Python", "API", "CLI"],
+      category: "Other",
+      art: "art-d",
+      year: "2024",
+    },
+  ];
+
+  const FILTERS = ["All", "Web", "App", "Other"];
+
+  /* ---------- HOOKS ---------- */
+
+  // Singleton IntersectionObserver shared by every .reveal element on the page.
+  // No MutationObserver — anything that remounts (e.g. project filter) calls
+  // observeReveals() explicitly in its own effect.
+  let _revealObs = null;
+  function getRevealObserver(){
+    if (_revealObs) return _revealObs;
+    _revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          _revealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    return _revealObs;
+  }
+  function observeReveals(){
+    const obs = getRevealObserver();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
+      // If already in viewport at mount, reveal synchronously — don't depend on
+      // IntersectionObserver firing (throttled when tab/iframe is hidden, and
+      // can be starved during heavy initial JS work).
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 0.95 && r.bottom > 0) {
+        el.classList.add("in");
+      } else {
+        obs.observe(el);
+      }
+    });
+  }
+  function useReveal(){
+    useEffect(() => { observeReveals(); }, []);
+  }
+
+  // Active section detection
+  function useActiveSection(ids){
+    const [active, setActive] = useState(ids[0]);
+    useEffect(() => {
+      const handler = () => {
+        const y = window.scrollY + window.innerHeight * 0.35;
+        let current = ids[0];
+        for (const id of ids){
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= y) current = id;
+        }
+        setActive(current);
+      };
+      handler();
+      window.addEventListener("scroll", handler, { passive: true });
+      return () => window.removeEventListener("scroll", handler);
+    }, [ids.join("|")]);
+    return active;
+  }
+
+  // Typewriter cycler for hero subroles
+  function useTypewriter(words, speed = 70, pause = 1400){
+    const [text, setText] = useState("");
+    const [idx, setIdx]   = useState(0);
+    const [del, setDel]   = useState(false);
+    useEffect(() => {
+      const word = words[idx % words.length];
+      let t;
+      if (!del && text.length < word.length){
+        t = setTimeout(() => setText(word.slice(0, text.length+1)), speed);
+      } else if (!del && text.length === word.length){
+        t = setTimeout(() => setDel(true), pause);
+      } else if (del && text.length > 0){
+        t = setTimeout(() => setText(word.slice(0, text.length-1)), speed/1.8);
+      } else if (del && text.length === 0){
+        setDel(false); setIdx((i) => i+1);
+      }
+      return () => clearTimeout(t);
+    }, [text, del, idx, words, speed, pause]);
+    return text;
+  }
+
+  // Scrollspy for skill bar fill
+  function useInView(ref){
+    const [seen, setSeen] = useState(false);
+    useEffect(() => {
+      if (!ref.current) return;
+      const o = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting){ setSeen(true); o.disconnect(); }
+      }, { threshold: 0.25 });
+      o.observe(ref.current);
+      return () => o.disconnect();
+    }, [ref]);
+    return seen;
+  }
+
+  /* ---------- COMPONENTS ---------- */
+
+  function NavBar({ active, mobileOpen, setMobileOpen }){
+    const [scrolled, setScrolled] = useState(false);
+    useEffect(() => {
+      const f = () => setScrolled(window.scrollY > 20);
+      f();
+      window.addEventListener("scroll", f, { passive: true });
+      return () => window.removeEventListener("scroll", f);
+    }, []);
+    const go = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const y = el.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top: y, behavior: "smooth" });
+      setMobileOpen(false);
+    };
+    return (
+      <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled ? "glass" : "bg-transparent"}`}>
+        <div className="max-w-[1200px] mx-auto px-6 lg:px-10 h-[70px] flex items-center justify-between">
+          {/* Logo */}
+          <a href="#home" onClick={(e)=>{e.preventDefault(); go("home")}} className="flex items-center gap-3 group">
+            <span className="relative w-8 h-8 rounded-[10px] avatar-glyph grid place-items-center font-mono text-[11px] text-white/90 overflow-hidden">
+              <span>JCT</span>
+            </span>
+            <span className="font-medium tracking-tight">
+              <span className="text-white">{NAME.split(" ")[0]}</span>
+              <span className="text-frost-400">/portfolio</span>
+            </span>
+          </a>
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-2">
+            {NAV.map((n) => (
+              <a key={n.id} href={`#${n.id}`}
+                onClick={(e)=>{e.preventDefault(); go(n.id)}}
+                data-active={active === n.id}
+                className="nav-link relative px-4 py-2 text-sm text-frost-200 hover:text-white transition">
+                <span className="font-mono text-[10px] text-frost-400 mr-1.5">0{NAV.indexOf(n)+1}</span>
+                {n.label}
+              </a>
+            ))}
+            <a href="#contact" onClick={(e)=>{e.preventDefault(); go("contact")}}
+               className="ml-3 btn-primary text-sm text-ink-950 font-semibold px-4 py-2 rounded-full">
+              Hubungi Saya
+            </a>
+          </nav>
+
+          {/* Mobile toggle */}
+          <button
+            onClick={() => setMobileOpen(o => !o)}
+            aria-label="Buka menu"
+            className="md:hidden w-10 h-10 grid place-items-center rounded-lg border border-white/10">
+            <span className={`block w-5 transition-all ${mobileOpen ? "rotate-45 translate-y-[2px]" : ""}`} style={{ borderTop:"2px solid #fff" }}></span>
+            <span className={`block w-5 mt-1 transition-all ${mobileOpen ? "-rotate-45 -translate-y-[5px]" : ""}`} style={{ borderTop:"2px solid #fff" }}></span>
+          </button>
+        </div>
+
+        {/* Mobile menu */}
+        <div className={`md:hidden overflow-hidden transition-all duration-300 ${mobileOpen ? "max-h-[400px]" : "max-h-0"}`}>
+          <div className="px-6 pb-6 glass">
+            {NAV.map((n)=>(
+              <a key={n.id} href={`#${n.id}`} onClick={(e)=>{e.preventDefault(); go(n.id)}}
+                 className="flex items-center justify-between py-4 border-b border-white/5 text-frost-200 hover:text-white">
+                <span><span className="font-mono text-[10px] text-frost-400 mr-2">0{NAV.indexOf(n)+1}</span>{n.label}</span>
+                <span className="text-frost-400">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  // Isolated so Hero (and its CTAs/stats) don't re-render on every typewriter tick
+  function TypingRoles(){
+    const role = useTypewriter(ROLES, 65, 1500);
+    return (
+      <span className="font-serif italic text-[28px] md:text-[36px] leading-none text-white">
+        {role}<span className="caret"></span>
+      </span>
+    );
+  }
+
+  function Hero(){
+    return (
+      <section id="home" className="relative min-h-screen overflow-hidden pt-[70px]">
+        {/* atmosphere */}
+        <div className="absolute inset-0 radial-glow"></div>
+        <div className="absolute inset-0 grid-bg opacity-50"></div>
+        <div className="blob" style={{ width:420, height:420, left:"-80px", top:"100px", background:"#5b8cff", animationDuration:"16s" }}></div>
+        <div className="blob" style={{ width:340, height:340, right:"-60px", top:"260px", background:"#22d3ee", animationDuration:"18s", animationName:"floatyB" }}></div>
+        <div className="blob" style={{ width:260, height:260, left:"35%", bottom:"-40px", background:"#a78bfa", animationDuration:"20s" }}></div>
+
+        {/* decorative geometric */}
+        <svg className="absolute right-8 top-32 w-40 h-40 text-white/10 hidden lg:block" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+          <circle cx="50" cy="50" r="48" strokeDasharray="2 4" />
+          <circle cx="50" cy="50" r="32" />
+          <circle cx="50" cy="50" r="18" strokeDasharray="3 3" />
+        </svg>
+        <svg className="absolute left-10 bottom-24 w-24 h-24 text-white/10 hidden lg:block" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+          <rect x="6" y="6" width="88" height="88" />
+          <rect x="20" y="20" width="60" height="60" strokeDasharray="3 4" />
+        </svg>
+
+        <div className="relative max-w-[1200px] mx-auto px-6 lg:px-10 pt-16 lg:pt-24">
+          {/* tag */}
+          <div className="reveal inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur">
+            <span className="live-dot"></span>
+            <span className="font-mono text-[11px] tracking-wider text-frost-200 uppercase">Tersedia untuk project freelance</span>
+          </div>
+
+          {/* heading */}
+          <h1 className="reveal mt-7 font-medium leading-[0.95] tracking-tight" data-delay="1"
+              style={{ fontSize:"clamp(48px, 9vw, 128px)" }}>
+            <span className="block text-frost-400 font-mono text-sm tracking-[0.4em] uppercase mb-6">— Halo, saya</span>
+            <span className="text-gradient">{NAME}.</span>
+          </h1>
+
+          {/* subtitle with typing */}
+          <div className="reveal mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-2" data-delay="2">
+            <span className="font-mono text-frost-400 text-sm">~ /role:</span>
+            <TypingRoles />
+          </div>
+
+          {/* desc */}
+          <p className="reveal mt-8 max-w-[560px] text-frost-200 text-lg leading-relaxed" data-delay="3">
+            Saya membangun antarmuka web yang bersih dan terasa hidup — fokus pada detail kecil,
+            performa, dan pengalaman yang bikin orang ingin balik lagi.
+          </p>
+
+          {/* CTAs */}
+          <div className="reveal mt-10 flex flex-wrap items-center gap-4" data-delay="4">
+            <a href="#projects" onClick={(e)=>{e.preventDefault();
+                window.scrollTo({ top: document.getElementById("projects").offsetTop - 70, behavior:"smooth" })}}
+               className="btn-primary text-ink-950 font-semibold px-6 py-3.5 rounded-full inline-flex items-center gap-2">
+              Lihat Projects
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </a>
+            <a href="#contact" onClick={(e)=>{e.preventDefault();
+                window.scrollTo({ top: document.getElementById("contact").offsetTop - 70, behavior:"smooth" })}}
+               className="btn-ghost text-white px-6 py-3.5 rounded-full inline-flex items-center gap-2">
+              Sapa Saya
+              <span className="text-frost-400 font-mono text-xs">↗</span>
+            </a>
+          </div>
+
+          {/* stat row */}
+          <div className="reveal mt-20 grid grid-cols-2 md:grid-cols-4 gap-px bg-white/5 rounded-2xl overflow-hidden border border-white/5" data-delay="5">
+            {[
+              ["02+", "Tahun ngoprek"],
+              ["12", "Project selesai"],
+              ["06", "Stack inti"],
+              ["∞",  "Kopi diseduh"],
+            ].map(([n, l], i) => (
+              <div key={i} className="bg-ink-900/60 px-5 py-6">
+                <div className="text-3xl font-medium text-white">{n}</div>
+                <div className="text-[11px] uppercase tracking-[0.18em] text-frost-400 mt-1 font-mono">{l}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* scroll indicator */}
+          <div className="hidden md:flex items-center gap-3 absolute right-10 bottom-12 text-frost-400">
+            <div className="w-px h-12 bg-gradient-to-b from-transparent via-white/30 to-transparent"></div>
+            <span className="font-mono text-[10px] tracking-[0.4em] uppercase rotate-90 origin-left">scroll</span>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  function MarqueeTape(){
+    const items = ["HTML", "CSS", "JAVASCRIPT", "REACT", "PYTHON", "GIT", "LINUX", "NODE", "TAILWIND", "FIGMA"];
+    const set = (
+      <span className="inline-flex gap-12 items-center">
+        {items.map((t, i) => (
+          <span key={i} className="inline-flex items-center gap-12 font-mono text-sm text-frost-200">
+            <span>{t}</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-volt/70"></span>
+          </span>
+        ))}
+      </span>
+    );
+    return (
+      <div className="tape">
+        <div className="tape-track">
+          {set}{set}
+        </div>
+      </div>
+    );
+  }
+
+  function SkillRow({ s, index }){
+    const ref = useRef(null);
+    const seen = useInView(ref);
+    return (
+      <div ref={ref} className="reveal py-5 border-b border-white/5 group" data-delay={Math.min(index, 6)}>
+        <div className="flex items-baseline justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] text-frost-400 w-7">0{index+1}</span>
+            <span className="font-mono text-xs text-frost-200 w-10 inline-block">{s.glyph}</span>
+            <span className="text-white font-medium text-lg">{s.name}</span>
+          </div>
+          <div className="font-mono text-sm text-frost-200">
+            <span className="text-white">{s.level}</span><span className="text-frost-400">%</span>
+          </div>
+        </div>
+        <div className="h-[6px] rounded-full bg-white/5 overflow-hidden">
+          <div className="bar-fill h-full rounded-full"
+               style={{
+                 width: seen ? `${s.level}%` : "0%",
+                 transition: `width 1.2s cubic-bezier(.2,.7,.2,1) ${index * 80}ms`
+               }}></div>
+        </div>
+      </div>
+    );
+  }
+
+  function About(){
+    return (
+      <section id="about" className="relative py-28 lg:py-40">
+        <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16">
+            {/* Left */}
+            <div className="lg:col-span-5">
+              <div className="reveal flex items-center gap-3">
+                <span className="font-mono text-[11px] tracking-[0.3em] text-frost-400 uppercase">02 — Tentang</span>
+                <span className="hairline flex-1"></span>
+              </div>
+
+              <h2 className="reveal mt-6 text-5xl lg:text-6xl font-medium tracking-tight leading-[1.02]" data-delay="1">
+                Membangun hal kecil <br/>
+                <span className="font-serif italic text-frost-200">dengan</span> rapih.
+              </h2>
+
+              <p className="reveal mt-8 text-frost-200 leading-relaxed text-lg" data-delay="2">
+                Seorang yang passionate dalam dunia IT dan programming. Fokus pada web development
+                — dari struktur HTML yang semantik, CSS yang dipikirkan, sampai JavaScript yang
+                tidak ribet. Saya selalu mencari teknologi baru untuk dipelajari dan diaplikasikan.
+              </p>
+
+              <div className="reveal mt-10 grid grid-cols-2 gap-px bg-white/5 rounded-xl overflow-hidden border border-white/5" data-delay="3">
+                <div className="bg-ink-900/50 p-5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-frost-400">Lokasi</div>
+                  <div className="mt-2 text-white">Indonesia · UTC+7</div>
+                </div>
+                <div className="bg-ink-900/50 p-5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-frost-400">Status</div>
+                  <div className="mt-2 text-white flex items-center gap-2">
+                    <span className="live-dot"></span> Open to work
+                  </div>
+                </div>
+                <div className="bg-ink-900/50 p-5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-frost-400">Editor</div>
+                  <div className="mt-2 text-white">VS Code + Neovim</div>
+                </div>
+                <div className="bg-ink-900/50 p-5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-frost-400">OS Harian</div>
+                  <div className="mt-2 text-white">Arch Linux</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right — Skills */}
+            <div className="lg:col-span-7">
+              <div className="reveal flex items-baseline justify-between mb-2">
+                <h3 className="text-2xl font-medium text-white">Skills & Tools</h3>
+                <span className="font-mono text-xs text-frost-400">06 stacks</span>
+              </div>
+              <div>
+                {SKILLS.map((s, i) => <SkillRow key={s.name} s={s} index={i} />)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  function ProjectCard({ p, i }){
+    return (
+      <article className="reveal proj-card group relative rounded-2xl border border-white/8 bg-ink-900/40 overflow-hidden"
+               data-delay={Math.min(i+1, 5)}>
+        {/* Art */}
+        <div className="relative h-[220px] overflow-hidden border-b border-white/5">
+          <div className={`absolute inset-0 proj-shot ${p.art}`}></div>
+          {/* glyph */}
+          <div className="absolute inset-0 grid place-items-center">
+            <div className="font-serif italic text-white/80 text-[80px] leading-none drop-shadow-[0_4px_20px_rgba(91,140,255,.4)]">
+              {String(p.id).padStart(2, "0")}
+            </div>
+          </div>
+          {/* corner badge */}
+          <div className="absolute top-4 left-4 flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur border border-white/10">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan"></span>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-white/90">{p.category}</span>
+          </div>
+          <div className="absolute top-4 right-4 font-mono text-[10px] text-white/70">{p.year}</div>
+
+          {/* hover overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 grid place-items-end p-5">
+            <div className="flex gap-2 translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+              <a href="#" className="btn-primary text-ink-950 text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1.5">
+                Demo
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a href="#" className="btn-ghost text-white text-xs font-semibold px-3.5 py-2 rounded-full inline-flex items-center gap-1.5">
+                GitHub
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.1-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 6 .4.4.8 1.1.8 2.3v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="p-6">
+          <div className="flex items-start justify-between gap-4">
+            <h3 className="text-xl font-medium text-white tracking-tight">{p.title}</h3>
+            <span className="font-mono text-[10px] text-frost-400 mt-1.5">#{String(p.id).padStart(2, "0")}</span>
+          </div>
+          <p className="mt-3 text-frost-200 text-[15px] leading-relaxed">{p.desc}</p>
+          <div className="mt-5 flex flex-wrap gap-1.5">
+            {p.tags.map(t => (
+              <span key={t} className="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/10 text-frost-200">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  function Projects(){
+    const [filter, setFilter] = useState("All");
+    const list = useMemo(() => filter === "All" ? PROJECTS : PROJECTS.filter(p => p.category === filter), [filter]);
+    // After filter change remounts cards, observe the new ones.
+    useEffect(() => { observeReveals(); }, [filter]);
+
+    return (
+      <section id="projects" className="relative py-28 lg:py-36">
+        <div className="max-w-[1200px] mx-auto px-6 lg:px-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+            <div>
+              <div className="reveal flex items-center gap-3">
+                <span className="font-mono text-[11px] tracking-[0.3em] text-frost-400 uppercase">03 — Projects</span>
+                <span className="hairline w-40"></span>
+              </div>
+              <h2 className="reveal mt-6 text-5xl lg:text-6xl font-medium tracking-tight leading-[1.02]" data-delay="1">
+                Sebagian yang saya <span className="font-serif italic text-frost-200">kerjakan</span>.
+              </h2>
+            </div>
+
+            {/* Filter pills */}
+            <div className="reveal flex flex-wrap gap-2" data-delay="2">
+              {FILTERS.map(f => (
+                <button key={f}
+                  onClick={() => setFilter(f)}
+                  data-on={filter === f}
+                  className="pill px-4 py-2 rounded-full font-mono text-xs uppercase tracking-wider text-frost-200">
+                  {f}
+                  <span className="ml-2 text-frost-400">
+                    {f === "All" ? PROJECTS.length : PROJECTS.filter(p => p.category === f).length}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div key={filter} className="grid md:grid-cols-2 gap-6 lg:gap-7">
+            {list.map((p, i) => <ProjectCard key={p.id} p={p} i={i} />)}
+          </div>
+
+          {list.length === 0 && (
+            <div className="text-center py-20 text-frost-400 font-mono text-sm">
+              // tidak ada project di kategori ini — coba "All"
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  function Contact(){
+    const items = [
+      {
+        label: "Johanct032@gmail.com",
+        href: "mailto:Johanct032@gmail.com",
+        glyph: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M3 7l9 7 9-7"/>
+          </svg>
+        ),
+      },
+      {
+        label: "GitHub",
+        value: "github.com/username",
+        href: "https://github.com/username",
+        glyph: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.1-.4-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 6 .4.4.8 1.1.8 2.3v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/>
+          </svg>
+        ),
+      },
+      {
+        label: "LinkedIn",
+        value: "linkedin.com/in/johansct",
+        href: "https://www.linkedin.com/in/johansct/",
+        glyph: (
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.1c.5-.9 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6V21h-4v-5.4c0-1.3 0-3-1.8-3s-2 1.4-2 2.9V21H10V9z"/>
+          </svg>
+        ),
+      },
+    ];
+
+    return (
+      <section id="contact" className="relative py-28 lg:py-36 overflow-hidden">
+        {/* darker, gradient back */}
+        <div className="absolute inset-0" style={{
+          background: "radial-gradient(80% 60% at 50% 0%, rgba(91,140,255,.22), transparent 70%), linear-gradient(180deg, #0b0e16 0%, #07090f 100%)"
+        }}></div>
+        <div className="absolute inset-0 grid-bg opacity-40"></div>
+        <div className="blob" style={{ width:520, height:520, left:"50%", marginLeft:-260, top:-200, background:"#5b8cff", opacity:.25 }}></div>
+
+        <div className="relative max-w-[1200px] mx-auto px-6 lg:px-10">
+          <div className="reveal flex items-center justify-center gap-3 mb-6">
+            <span className="hairline w-24"></span>
+            <span className="font-mono text-[11px] tracking-[0.3em] text-frost-400 uppercase">04 — Kontak</span>
+            <span className="hairline w-24"></span>
+          </div>
+
+          <h2 className="reveal text-center text-5xl lg:text-7xl font-medium tracking-tight leading-[1] mx-auto max-w-4xl" data-delay="1">
+            <span className="font-serif italic text-frost-200">Hubungi</span> saya.
+          </h2>
+          <p className="reveal text-center mt-6 text-frost-200 text-lg max-w-xl mx-auto" data-delay="2">
+            Punya ide, project, atau cuma mau ngobrol soal teknologi? Salah satu di bawah bisa
+            jadi titik mulai.
+          </p>
+
+          {/* contact cards */}
+          <div className="mt-14 grid md:grid-cols-3 gap-4">
+            {items.map((it, i) => (
+              <a key={it.label} href={it.href} target="_blank" rel="noopener"
+                 className="reveal contact-card block rounded-2xl border border-white/10 bg-ink-900/40 p-7 backdrop-blur"
+                 data-delay={i+2}>
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 grid place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-white">
+                    {it.glyph}
+                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-frost-400">0{i+1}</span>
+                </div>
+                <div className="mt-6 font-mono text-[10px] uppercase tracking-[0.25em] text-frost-400">{it.label}</div>
+                <div className="mt-2 text-white text-lg font-medium tracking-tight">{it.value}</div>
+                <div className="mt-6 flex items-center gap-2 text-frost-200 group">
+                  <span className="text-sm">Buka</span>
+                  <span className="font-mono text-frost-400 transition-transform group-hover:translate-x-1">→</span>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          {/* big email CTA */}
+          <div className="reveal mt-16 text-center" data-delay="5">
+            <a href="mailto:email@domain.com"
+               className="inline-flex items-center gap-3 group">
+              <span className="font-serif italic text-white text-3xl md:text-4xl">atau langsung kirim email</span>
+              <span className="w-10 h-10 grid place-items-center rounded-full btn-primary text-ink-950">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  function Footer(){
+    return (
+      <footer className="relative border-t border-white/5 py-10">
+        <div className="max-w-[1200px] mx-auto px-6 lg:px-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="w-7 h-7 rounded-lg avatar-glyph grid place-items-center font-mono text-[10px] text-white/90">AP</span>
+            <span className="font-mono text-xs text-frost-400">
+              © {new Date().getFullYear()} {NAME}. Dibuat dengan kopi & kafein.
+            </span>
+          </div>
+          <div className="flex items-center gap-5 text-xs text-frost-400 font-mono">
+            <a href="#home" className="hover:text-white transition">Beranda</a>
+            <span>·</span>
+            <a href="#projects" className="hover:text-white transition">Projects</a>
+            <span>·</span>
+            <a href="#contact" className="hover:text-white transition">Kontak</a>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
+  function App(){
+    useReveal();
+    const active = useActiveSection(["home","about","projects","contact"]);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    return (
+      <div className="relative">
+        <NavBar active={active} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
+        <Hero />
+        <MarqueeTape />
+        <About />
+        <Projects />
+        <Contact />
+        <Footer />
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+  <script src="js/admin-bridge.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+# ============================================
+# .gitignore - Mencegah file sensitive terupload
+# ============================================
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment Variables (PENTING: Jangan pernah commit!)
+.env
+.env.local
+.env.production
+
+# Dependencies
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Build Output
+dist/
+build/
+
+# Temporary Files
+*.tmp
+*.temp
+*.log
+
+# Backup Files
+*.bak
+*.backup
+
+# Sensitive Data (tambahkan file lain yang berisi data pribadi)
+config/credentials.json
+secrets/
+private/
+
+# Large Media Files (optional - tergantung kebutuhan)
+# *.mp4
+# *.mov
+# *.avi

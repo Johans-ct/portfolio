@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Admin Panel — Portfolio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          serif: ['"Instrument Serif"', 'serif'],
+        },
+        colors: {
+          ink: { 950:'#07090f', 900:'#0b0e16', 800:'#11151f', 700:'#1a2030', 600:'#262d40' },
+          frost: { 50:'#f3f5fb', 200:'#cdd3e3', 400:'#8a93ab', 500:'#6b7388' },
+          volt: '#5b8cff', cyan: '#22d3ee', plum: '#a78bfa',
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  :root{ --volt:#5b8cff; --cyan:#22d3ee; --plum:#a78bfa; }
+  html,body{ background:#07090f; color:#e6e9f2; }
+  body{ font-family:"Space Grotesk",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+
+  .glass{ background:rgba(11,14,22,.75); backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%); }
+  .hairline{ height:1px; background:linear-gradient(to right,transparent,rgba(255,255,255,.18),transparent); }
+
+  .btn-primary{ background:linear-gradient(135deg,#5b8cff 0%,#22d3ee 100%); box-shadow:0 6px 24px rgba(91,140,255,.3); transition:transform .25s,box-shadow .25s,filter .25s; }
+  .btn-primary:hover{ transform:translateY(-2px); filter:brightness(1.1); }
+  .btn-danger{ background:linear-gradient(135deg,#ef4444,#dc2626); }
+  .btn-ghost{ border:1px solid rgba(255,255,255,.14); transition:border-color .25s,background .25s; }
+  .btn-ghost:hover{ border-color:rgba(91,140,255,.7); background:rgba(91,140,255,.08); }
+
+  .tab-btn{ border-bottom:2px solid transparent; transition:color .2s,border-color .2s; }
+  .tab-btn.active{ border-bottom-color:var(--volt); color:#fff; }
+  .tab-btn:not(.active):hover{ color:#fff; }
+
+  .card{ background:rgba(17,21,31,.7); border:1px solid rgba(255,255,255,.07); border-radius:16px; }
+  .input-field{ background:rgba(26,32,48,.8); border:1px solid rgba(255,255,255,.1); border-radius:8px; color:#e6e9f2; transition:border-color .2s,box-shadow .2s; }
+  .input-field:focus{ outline:none; border-color:rgba(91,140,255,.6); box-shadow:0 0 0 3px rgba(91,140,255,.15); }
+  .input-field::placeholder{ color:#8a93ab; }
+
+  .skill-row{ transition:background .2s; }
+  .skill-row:hover{ background:rgba(91,140,255,.05); }
+
+  .proj-item{ transition:background .2s,transform .2s; }
+  .proj-item:hover{ background:rgba(91,140,255,.04); transform:translateX(2px); }
+
+  .tag-pill{ background:rgba(91,140,255,.15); border:1px solid rgba(91,140,255,.3); border-radius:9999px; font-size:11px; color:#5b8cff; padding:2px 10px; display:inline-flex; align-items:center; gap:4px; }
+
+  .bar-fill{ background:linear-gradient(90deg,var(--volt),var(--cyan)); }
+
+  .status-dot{ width:8px; height:8px; border-radius:50%; background:#22d3ee; animation:ping 2s ease-out infinite; }
+  @keyframes ping{ 0%{ box-shadow:0 0 0 0 rgba(34,211,238,.7); } 70%{ box-shadow:0 0 0 8px rgba(34,211,238,0); } 100%{ box-shadow:0 0 0 0 rgba(34,211,238,0); } }
+
+  .shake{ animation:shake .35s ease; }
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+
+  .fade-in{ animation:fadeIn .3s ease; }
+  @keyframes fadeIn{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .modal-bg{ background:rgba(7,9,15,.85); backdrop-filter:blur(6px); }
+
+  /* markdown preview */
+  .md-preview h1,.md-preview h2,.md-preview h3{ font-weight:600; margin:1rem 0 .5rem; color:#e6e9f2; }
+  .md-preview h1{ font-size:1.5rem; } .md-preview h2{ font-size:1.25rem; } .md-preview h3{ font-size:1.1rem; }
+  .md-preview p{ margin:.5rem 0; line-height:1.7; color:#cdd3e3; }
+  .md-preview code{ background:rgba(255,255,255,.07); border-radius:4px; padding:1px 6px; font-family:"JetBrains Mono",monospace; font-size:.85em; color:#22d3ee; }
+  .md-preview pre{ background:rgba(11,14,22,.9); border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:1rem; overflow-x:auto; margin:.75rem 0; }
+  .md-preview pre code{ background:none; padding:0; color:#e6e9f2; }
+  .md-preview ul,.md-preview ol{ padding-left:1.5rem; margin:.5rem 0; color:#cdd3e3; }
+  .md-preview li{ margin:.25rem 0; }
+  .md-preview strong{ color:#fff; }
+  .md-preview a{ color:#5b8cff; }
+
+  .scrollbar-thin::-webkit-scrollbar{ width:6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.08); border-radius:3px; }
+  .scrollbar-thin::-webkit-scrollbar-track{ background:transparent; }
+</style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin></script>
+
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ============================================================
+   STORAGE HELPERS — semua data disimpan di localStorage
+   ============================================================ */
+const KEYS = { projects:'ap_projects', skills:'ap_skills', posts:'ap_posts', auth:'ap_auth_ok' };
+
+const defaultProjects = [
+  { id:1, title:'Portfolio Website', desc:'Website portfolio personal dengan desain modern, motion halus, dan layout responsif end-to-end.', tags:['HTML','CSS','JavaScript'], category:'Web', art:'art-a', year:'2025', demoUrl:'', githubUrl:'' },
+  { id:2, title:'Todo List App', desc:'Aplikasi task manager dengan CRUD lengkap, filter prioritas, dan persistensi via localStorage.', tags:['JavaScript','CSS','LocalStorage'], category:'App', art:'art-b', year:'2025', demoUrl:'', githubUrl:'' },
+  { id:3, title:'Landing Page Bisnis', desc:'Landing page responsif untuk klien UMKM — fokus pada konversi, kecepatan, dan UI modern.', tags:['HTML','CSS','Responsive'], category:'Web', art:'art-c', year:'2024', demoUrl:'', githubUrl:'' },
+  { id:4, title:'Weather CLI', desc:'Aplikasi terminal kecil untuk cek cuaca lewat API publik. Dipakai harian di Linux.', tags:['Python','API','CLI'], category:'Other', art:'art-d', year:'2024', demoUrl:'', githubUrl:'' },
+];
+const defaultSkills = [
+  { id:1, name:'HTML / CSS', level:80, glyph:'</>' },
+  { id:2, name:'JavaScript', level:65, glyph:'JS' },
+  { id:3, name:'Python',     level:50, glyph:'Py' },
+  { id:4, name:'Git',        level:70, glyph:'⎇'  },
+  { id:5, name:'Linux',      level:60, glyph:'$_' },
+  { id:6, name:'React',      level:40, glyph:'⚛'  },
+];
+const defaultPosts = [
+  { id:1, title:'Setup Arch Linux dari Nol', type:'blog', content:'## Intro\nPanduan instalasi Arch Linux dari awal sampai bisa dipakai sehari-hari.\n\n## Langkah\n1. Boot live ISO\n2. Partisi disk\n3. Install base system\n\n```bash\npacstrap /mnt base linux linux-firmware\n```\n\n## Selesai\nArch siap dipakai!', tags:['Linux','Arch','Tutorial'], date:'2025-01-10', pinned:true },
+  { id:2, title:'backup.sh — Backup otomatis home folder', type:'script', content:'```bash\n#!/usr/bin/env bash\n# backup.sh — backup /home ke external drive\nset -euo pipefail\n\nSRC="$HOME"\nDEST="/mnt/backup/$(date +%Y-%m-%d)"\n\necho "Backing up $SRC → $DEST"\nrsync -avh --delete "$SRC/" "$DEST/"\necho "Done!"\n```', tags:['Bash','Backup','Script'], date:'2025-02-03', pinned:false },
+];
+
+function load(key, def){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):def; }catch{ return def; } }
+function save(key, val){ try{ localStorage.setItem(key,JSON.stringify(val)); }catch(e){ console.warn(e); } }
+function nextId(arr){ return arr.length ? Math.max(...arr.map(x=>x.id))+1 : 1; }
+
+/* ============================================================
+   MARKDOWN RENDERER (simpel, tanpa library)
+   ============================================================ */
+function renderMd(md){
+  if(!md) return '';
+  let h = md
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/```([a-z]*)\n([\s\S]*?)```/g,'<pre><code class="lang-$1">$2</code></pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/\[(.+?)\]\((.+?)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/^\d+\. (.+)$/gm,'<li>$1</li>')
+    .replace(/^[-*] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g,'<ul>$1</ul>')
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/^(?!<[h|p|u|l|p|c|b])/gm,'');
+  return `<p>${h}</p>`;
+}
+
+/* ============================================================
+   AUTH SCREEN
+   ============================================================ */
+// CATATAN KEAMANAN: password disimpan di kode ini HANYA untuk demo lokal.
+// Untuk production: gunakan backend + session/token yang proper.
+// Ganti ADMIN_PASS dengan password pilihan Anda.
+const ADMIN_PASS = 'admin123';
+
+function LoginScreen({ onLogin }){
+  const [pw, setPw] = useState('');
+  const [err, setErr] = useState(false);
+  const [show, setShow] = useState(false);
+  const ref = useRef(null);
+
+  const attempt = () => {
+    if(pw === ADMIN_PASS){
+      save(KEYS.auth, true);
+      onLogin();
+    } else {
+      setErr(true);
+      setPw('');
+      if(ref.current){ ref.current.classList.add('shake'); setTimeout(()=>ref.current?.classList.remove('shake'),400); }
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4" style={{background:'radial-gradient(60% 50% at 50% 0%,rgba(91,140,255,.18),transparent 70%)'}}>
+      <div ref={ref} className="card p-8 w-full max-w-sm fade-in">
+        {/* Logo */}
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-10 h-10 rounded-xl grid place-items-center font-mono text-xs text-white" style={{background:'linear-gradient(135deg,#5b8cff,#22d3ee)'}}>AP</div>
+          <div>
+            <div className="text-white font-medium">Admin Panel</div>
+            <div className="font-mono text-[11px] text-frost-400">Portfolio Manager</div>
+          </div>
+        </div>
+
+        <div className="font-mono text-[10px] uppercase tracking-[.25em] text-frost-400 mb-2">Password</div>
+        <div className="relative">
+          <input
+            type={show ? 'text' : 'password'}
+            value={pw}
+            placeholder="Masukkan password…"
+            className="input-field w-full px-4 py-3 pr-12 font-mono text-sm"
+            onChange={e=>{ setPw(e.target.value); setErr(false); }}
+            onKeyDown={e=>e.key==='Enter'&&attempt()}
+            autoFocus
+          />
+          <button onClick={()=>setShow(s=>!s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-frost-400 hover:text-white text-xs">
+            {show ? 'sembunyikan' : 'tampilkan'}
+          </button>
+        </div>
+
+        {err && <div className="mt-2 font-mono text-[11px] text-red-400">Password salah. Coba lagi.</div>}
+
+        <button onClick={attempt} className="btn-primary w-full mt-5 py-3 rounded-xl font-semibold text-ink-950">
+          Masuk →
+        </button>
+
+        <div className="mt-6 pt-5 border-t border-white/5 font-mono text-[10px] text-frost-400 leading-relaxed">
+          ⚠ Halaman ini hanya untuk admin. Default password: <span className="text-frost-200">admin123</span><br/>
+          Ganti konstanta <span className="text-cyan">ADMIN_PASS</span> di kode sebelum deploy.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+function Sidebar({ tab, setTab, onLogout }){
+  const items = [
+    { id:'dashboard', icon:'⌂', label:'Dashboard' },
+    { id:'projects',  icon:'◈', label:'Projects'  },
+    { id:'skills',    icon:'◉', label:'Skills'     },
+    { id:'posts',     icon:'✎', label:'Blog / Script' },
+  ];
+  return (
+    <aside className="hidden md:flex flex-col w-56 border-r border-white/5 h-screen sticky top-0 glass py-6 px-4 flex-shrink-0">
+      <div className="flex items-center gap-2.5 mb-8 px-2">
+        <div className="w-8 h-8 rounded-lg grid place-items-center font-mono text-[10px] text-white" style={{background:'linear-gradient(135deg,#5b8cff,#22d3ee)'}}>AP</div>
+        <div>
+          <div className="text-sm font-medium text-white">Admin Panel</div>
+          <div className="flex items-center gap-1.5 mt-0.5"><span className="status-dot"></span><span className="font-mono text-[9px] text-frost-400">logged in</span></div>
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-1">
+        {items.map(it=>(
+          <button key={it.id} onClick={()=>setTab(it.id)}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition-all ${tab===it.id ? 'bg-volt/10 text-white border border-volt/20' : 'text-frost-200 hover:text-white hover:bg-white/5'}`}>
+            <span className="text-base w-5 text-center">{it.icon}</span>
+            {it.label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="space-y-2 pt-4 border-t border-white/5">
+        <a href="index.html" target="_blank" rel="noopener"
+           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-frost-200 hover:text-white hover:bg-white/5 transition">
+          <span className="text-base w-5 text-center">↗</span> Lihat Portfolio
+        </a>
+        <button onClick={onLogout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-frost-400 hover:text-red-400 hover:bg-red-500/5 transition">
+          <span className="text-base w-5 text-center">⏻</span> Logout
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function Dashboard({ projects, skills, posts }){
+  const stats = [
+    { label:'Total Projects', val:projects.length, sub:'aktif di portfolio', color:'#5b8cff' },
+    { label:'Skills',         val:skills.length,   sub:'stack terdaftar',   color:'#22d3ee' },
+    { label:'Blog / Script',  val:posts.length,    sub:'post dipublish',    color:'#a78bfa' },
+    { label:'Avg. Skill',     val:Math.round(skills.reduce((a,s)=>a+s.level,0)/Math.max(skills.length,1))+'%', sub:'rata-rata level', color:'#f59e0b' },
+  ];
+  return (
+    <div className="fade-in">
+      <div className="mb-8">
+        <div className="font-mono text-[11px] tracking-[.3em] uppercase text-frost-400 mb-1">Admin Panel</div>
+        <h1 className="text-3xl font-medium text-white">Dashboard</h1>
+        <p className="text-frost-200 mt-1">Kelola konten portfolio Anda dari sini.</p>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {stats.map((s,i)=>(
+          <div key={i} className="card p-5">
+            <div className="font-mono text-[10px] uppercase tracking-[.2em] text-frost-400">{s.label}</div>
+            <div className="text-3xl font-medium mt-2" style={{color:s.color}}>{s.val}</div>
+            <div className="text-frost-400 text-xs mt-1">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Recent projects */}
+      <div className="card p-6 mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-white font-medium">Projects Terbaru</h2>
+          <span className="font-mono text-xs text-frost-400">{projects.length} total</span>
+        </div>
+        {projects.slice(0,3).map(p=>(
+          <div key={p.id} className="flex items-center gap-4 py-3 border-b border-white/5 last:border-0">
+            <div className="w-8 h-8 rounded-lg grid place-items-center font-serif italic text-frost-200 text-sm" style={{background:'rgba(91,140,255,.15)'}}>{String(p.id).padStart(2,'0')}</div>
+            <div className="flex-1 min-w-0">
+              <div className="text-white text-sm font-medium truncate">{p.title}</div>
+              <div className="font-mono text-[10px] text-frost-400">{p.year} · {p.category}</div>
+            </div>
+            <div className="flex gap-1 flex-wrap justify-end">
+              {p.tags.slice(0,2).map(t=><span key={t} className="tag-pill">{t}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Quick tips */}
+      <div className="card p-6">
+        <h2 className="text-white font-medium mb-4">Quick Tips</h2>
+        <div className="space-y-3 font-mono text-sm text-frost-200">
+          <div className="flex gap-3"><span className="text-volt">→</span><span>Perubahan tersimpan otomatis ke <span className="text-cyan">localStorage</span> browser.</span></div>
+          <div className="flex gap-3"><span className="text-volt">→</span><span>Setelah edit, buka <span className="text-cyan">index.html</span> untuk melihat hasilnya live.</span></div>
+          <div className="flex gap-3"><span className="text-volt">→</span><span>Gunakan tab <span className="text-cyan">Blog/Script</span> untuk share tutorial atau script Anda.</span></div>
+          <div className="flex gap-3"><span className="text-volt">→</span><span>Ganti password di konstanta <span className="text-cyan">ADMIN_PASS</span> sebelum deploy ke hosting.</span></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PROJECT MODAL
+   ============================================================ */
+const ART_OPTIONS = ['art-a','art-b','art-c','art-d'];
+const CAT_OPTIONS = ['Web','App','Other'];
+
+function ProjectModal({ proj, onSave, onClose }){
+  const [form, setForm] = useState(proj
+    ? { ...proj, tagsStr: proj.tags.join(', ') }
+    : { id:null, title:'', desc:'', tagsStr:'', category:'Web', art:'art-a', year:String(new Date().getFullYear()), demoUrl:'', githubUrl:'' }
+  );
+  const upd = (k,v) => setForm(f=>({...f,[k]:v}));
+  const submit = () => {
+    if(!form.title.trim()) return alert('Judul wajib diisi!');
+    const tags = form.tagsStr.split(',').map(t=>t.trim()).filter(Boolean);
+    onSave({ ...form, tags, tagsStr:undefined });
+  };
+  return (
+    <div className="fixed inset-0 modal-bg z-50 flex items-center justify-center p-4">
+      <div className="card w-full max-w-xl max-h-[90vh] overflow-y-auto scrollbar-thin fade-in">
+        <div className="flex items-center justify-between p-6 border-b border-white/5">
+          <h2 className="text-white font-medium">{proj ? 'Edit Project' : 'Tambah Project'}</h2>
+          <button onClick={onClose} className="text-frost-400 hover:text-white text-xl leading-none">✕</button>
+        </div>
+        <div className="p-6 space-y-5">
+          {/* Title */}
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-2">Judul *</label>
+            <input className="input-field w-full px-4 py-3 text-sm" placeholder="Nama project…" value={form.title} onChange={e=>upd('title',e.target.value)}/>
+          </div>
+          {/* Desc */}
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-2">Deskripsi</label>
+            <textarea className="input-field w-full px-4 py-3 text-sm resize-none" rows={3} placeholder="Deskripsi singkat project…" value={form.desc} onChange={e=>upd('desc',e.target.value)}/>
+          </div>
+          {/* Tags */}
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-2">Tags <span className="normal-case">(pisah koma)</span></label>
+            <input className="input-field w-full px-4 py-3 text-sm" placeholder="HTML, CSS, JavaScript…" value={form.tagsStr} onChange={e=>upd('tagsStr',e.target.value)}/>
+          </div>
+          {/* Category & Year */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-2">Kategori</label>
+              <select className="input-field w-full px-4 py-3 text-sm" value={form.category} onChange={e=>upd('category',e.target.value)}>
+                {CAT_OPTIONS.map(c=><option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-2">Tahun</label>
+              <input className="input-field w-full px-4 py-3 text-sm" placeholder="2025" value={form.year} onChange={e=>upd('year',e.target.value)}/>
+            </div>
+          </div>
+          {/* Art */}
+          <div>
+            <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-2">Warna Card</label>
+            <div className="flex gap-3">
+              {ART_OPTIONS.map(a=>(
+                <button key={a} onClick={()=>upd('art',a)}
+                  className={`w-10 h-10 rounded-lg border-2 transition ${form.art===a ? 'border-volt' : 'border-white/10'}`}
+                  style={{background:a==='art-a'?'linear-gradient(135deg,#5b8cff,#22d3ee)':a==='art-b'?'linear-gradient(135deg,#a78bfa,#5b8cff)':a==='art-c'?'linear-gradient(135deg,#22d3ee,#a78bfa)':'linear-gradient(135deg,#5b8cff,#a78bfa)'}}>
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* URLs */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-2">Demo URL</label>
+              <input className="input-field w-full px-4 py-3 text-sm" placeholder="https://…" value={form.demoUrl} onChange={e=>upd('demoUrl',e.target.value)}/>
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-2">GitHub URL</label>
+              <input className="input-field w-full px-4 py-3 text-sm" placeholder="https://github.com/…" value={form.githubUrl} onChange={e=>upd('githubUrl',e.target.value)}/>
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-3 p-6 border-t border-white/5">
+          <button onClick={submit} className="btn-primary flex-1 py-3 rounded-xl font-semibold text-ink-950">
+            {proj ? 'Simpan Perubahan' : 'Tambah Project'}
+          </button>
+          <button onClick={onClose} className="btn-ghost px-6 py-3 rounded-xl text-frost-200">Batal</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PROJECTS TAB
+   ============================================================ */
+function ProjectsTab({ projects, setProjects }){
+  const [modal, setModal] = useState(null); // null | 'new' | {project obj}
+
+  const save = (proj) => {
+    let updated;
+    if(proj.id){
+      updated = projects.map(p=>p.id===proj.id ? {...proj} : p);
+    } else {
+      updated = [...projects, {...proj, id:nextId(projects)}];
+    }
+    setProjects(updated);
+    save_ls(updated);
+    setModal(null);
+  };
+  const save_ls = (arr) => save(KEYS.projects, arr);
+  const del = (id) => {
+    if(!confirm('Hapus project ini?')) return;
+    const updated = projects.filter(p=>p.id!==id);
+    setProjects(updated);
+    save_ls(updated);
+  };
+
+  return (
+    <div className="fade-in">
+      {modal && <ProjectModal proj={modal==='new'?null:modal} onSave={save} onClose={()=>setModal(null)}/>}
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <div className="font-mono text-[11px] tracking-[.3em] uppercase text-frost-400 mb-1">03 — Manage</div>
+          <h1 className="text-3xl font-medium text-white">Projects</h1>
+        </div>
+        <button onClick={()=>setModal('new')} className="btn-primary px-5 py-2.5 rounded-xl font-semibold text-ink-950 text-sm">
+          + Tambah Project
+        </button>
+      </div>
+
+      <div className="space-y-3">
+        {projects.map(p=>(
+          <div key={p.id} className="proj-item card p-5 flex items-center gap-5 cursor-pointer">
+            <div className="w-10 h-10 rounded-xl flex-shrink-0 grid place-items-center font-serif italic text-white text-sm"
+              style={{background:p.art==='art-a'?'linear-gradient(135deg,#5b8cff,#22d3ee)':p.art==='art-b'?'linear-gradient(135deg,#a78bfa,#5b8cff)':p.art==='art-c'?'linear-gradient(135deg,#22d3ee,#a78bfa)':'linear-gradient(135deg,#5b8cff,#a78bfa)'}}>
+              {String(p.id).padStart(2,'0')}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-white font-medium">{p.title}</span>
+                <span className="font-mono text-[10px] text-frost-400">{p.year}</span>
+                <span className="tag-pill">{p.category}</span>
+              </div>
+              <p className="text-frost-400 text-xs mt-1 truncate">{p.desc}</p>
+              <div className="flex gap-1.5 mt-2 flex-wrap">
+                {p.tags.map(t=><span key={t} className="tag-pill">{t}</span>)}
+              </div>
+            </div>
+            <div className="flex gap-2 flex-shrink-0">
+              <button onClick={()=>setModal(p)} className="btn-ghost px-3 py-1.5 rounded-lg text-xs text-frost-200">Edit</button>
+              <button onClick={()=>del(p.id)} className="px-3 py-1.5 rounded-lg text-xs text-red-400 border border-red-500/20 hover:bg-red-500/10 transition">Hapus</button>
+            </div>
+          </div>
+        ))}
+        {projects.length===0 && (
+          <div className="text-center py-16 text-frost-400 font-mono text-sm">// belum ada project — klik "Tambah Project"</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   SKILLS TAB
+   ============================================================ */
+function SkillsTab({ skills, setSkills }){
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState({ name:'', level:50, glyph:'' });
+  const [adding, setAdding] = useState(false);
+
+  const startEdit = (s) => { setEditing(s.id); setForm({ name:s.name, level:s.level, glyph:s.glyph }); };
+  const cancelEdit = () => { setEditing(null); };
+  const saveEdit = (id) => {
+    if(!form.name.trim()) return;
+    const updated = skills.map(s=>s.id===id ? {...s, ...form} : s);
+    setSkills(updated); save(KEYS.skills, updated); setEditing(null);
+  };
+  const del = (id) => {
+    if(!confirm('Hapus skill ini?')) return;
+    const updated = skills.filter(s=>s.id!==id);
+    setSkills(updated); save(KEYS.skills, updated);
+  };
+  const addSkill = () => {
+    if(!form.name.trim()) return;
+    const updated = [...skills, { id:nextId(skills), ...form }];
+    setSkills(updated); save(KEYS.skills, updated); setAdding(false); setForm({ name:'', level:50, glyph:'' });
+  };
+  const startAdd = () => { setAdding(true); setEditing(null); setForm({ name:'', level:50, glyph:'' }); };
+
+  return (
+    <div className="fade-in">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <div className="font-mono text-[11px] tracking-[.3em] uppercase text-frost-400 mb-1">04 — Manage</div>
+          <h1 className="text-3xl font-medium text-white">Skills</h1>
+        </div>
+        <button onClick={startAdd} className="btn-primary px-5 py-2.5 rounded-xl font-semibold text-ink-950 text-sm">
+          + Tambah Skill
+        </button>
+      </div>
+
+      {/* Add form */}
+      {adding && (
+        <div className="card p-6 mb-4 fade-in">
+          <div className="font-mono text-[11px] uppercase tracking-[.2em] text-volt mb-4">Skill Baru</div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-end">
+            <div>
+              <label className="block font-mono text-[10px] text-frost-400 mb-1">Nama</label>
+              <input className="input-field w-full px-3 py-2 text-sm" placeholder="React…" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/>
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] text-frost-400 mb-1">Glyph / Ikon</label>
+              <input className="input-field w-full px-3 py-2 text-sm font-mono" placeholder="⚛ atau 2-3 char" value={form.glyph} onChange={e=>setForm(f=>({...f,glyph:e.target.value}))}/>
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] text-frost-400 mb-1">Level: <span className="text-white">{form.level}%</span></label>
+              <input type="range" min={5} max={100} step={5} className="w-full mt-1" value={form.level} onChange={e=>setForm(f=>({...f,level:Number(e.target.value)}))}/>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={addSkill} className="btn-primary flex-1 py-2 rounded-lg text-ink-950 text-sm font-semibold">Simpan</button>
+              <button onClick={()=>setAdding(false)} className="btn-ghost px-3 py-2 rounded-lg text-frost-200 text-sm">✕</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Skill list */}
+      <div className="card overflow-hidden">
+        {skills.map((s, i)=>(
+          <div key={s.id} className={`skill-row px-5 py-4 ${i<skills.length-1?'border-b border-white/5':''}`}>
+            {editing===s.id ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-end fade-in">
+                <div>
+                  <label className="block font-mono text-[10px] text-frost-400 mb-1">Nama</label>
+                  <input className="input-field w-full px-3 py-2 text-sm" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/>
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] text-frost-400 mb-1">Glyph</label>
+                  <input className="input-field w-full px-3 py-2 text-sm font-mono" value={form.glyph} onChange={e=>setForm(f=>({...f,glyph:e.target.value}))}/>
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] text-frost-400 mb-1">Level: <span className="text-white">{form.level}%</span></label>
+                  <input type="range" min={5} max={100} step={5} className="w-full mt-1" value={form.level} onChange={e=>setForm(f=>({...f,level:Number(e.target.value)}))}/>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={()=>saveEdit(s.id)} className="btn-primary flex-1 py-2 rounded-lg text-ink-950 text-sm font-semibold">✓</button>
+                  <button onClick={cancelEdit} className="btn-ghost px-3 py-2 rounded-lg text-frost-200 text-sm">✕</button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-[10px] text-frost-400 w-5">{String(i+1).padStart(2,'0')}</span>
+                <span className="font-mono text-sm text-frost-200 w-8 text-center">{s.glyph}</span>
+                <span className="text-white font-medium w-32 truncate">{s.name}</span>
+                <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                  <div className="bar-fill h-full rounded-full" style={{width:`${s.level}%`}}></div>
+                </div>
+                <span className="font-mono text-sm text-frost-200 w-10 text-right">{s.level}%</span>
+                <div className="flex gap-2 ml-2">
+                  <button onClick={()=>startEdit(s)} className="btn-ghost px-3 py-1 rounded-lg text-xs text-frost-200">Edit</button>
+                  <button onClick={()=>del(s.id)} className="px-3 py-1 rounded-lg text-xs text-red-400 border border-red-500/20 hover:bg-red-500/10 transition">Hapus</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+        {skills.length===0 && (
+          <div className="text-center py-16 text-frost-400 font-mono text-sm">// belum ada skill — klik "Tambah Skill"</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   POST MODAL (Blog / Script)
+   ============================================================ */
+const POST_TYPES = ['blog','script'];
+
+function PostModal({ post, onSave, onClose }){
+  const [form, setForm] = useState(post
+    ? { ...post, tagsStr: post.tags.join(', ') }
+    : { id:null, title:'', type:'blog', content:'', tagsStr:'', date:new Date().toISOString().slice(0,10), pinned:false }
+  );
+  const [preview, setPreview] = useState(false);
+  const upd = (k,v) => setForm(f=>({...f,[k]:v}));
+  const submit = () => {
+    if(!form.title.trim()) return alert('Judul wajib diisi!');
+    const tags = form.tagsStr.split(',').map(t=>t.trim()).filter(Boolean);
+    onSave({ ...form, tags, tagsStr:undefined });
+  };
+  return (
+    <div className="fixed inset-0 modal-bg z-50 flex items-center justify-center p-4">
+      <div className="card w-full max-w-3xl max-h-[90vh] flex flex-col fade-in">
+        <div className="flex items-center justify-between p-6 border-b border-white/5 flex-shrink-0">
+          <h2 className="text-white font-medium">{post ? 'Edit Post' : 'Tulis Post Baru'}</h2>
+          <button onClick={onClose} className="text-frost-400 hover:text-white text-xl leading-none">✕</button>
+        </div>
+        <div className="flex-1 overflow-y-auto scrollbar-thin p-6 space-y-4">
+          {/* Meta row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="md:col-span-2">
+              <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-1">Judul *</label>
+              <input className="input-field w-full px-3 py-2.5 text-sm" placeholder="Judul post…" value={form.title} onChange={e=>upd('title',e.target.value)}/>
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-1">Tipe</label>
+              <select className="input-field w-full px-3 py-2.5 text-sm" value={form.type} onChange={e=>upd('type',e.target.value)}>
+                {POST_TYPES.map(t=><option key={t} value={t}>{t==='blog'?'📝 Blog':'💻 Script'}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-1">Tanggal</label>
+              <input type="date" className="input-field w-full px-3 py-2.5 text-sm" value={form.date} onChange={e=>upd('date',e.target.value)}/>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block font-mono text-[10px] uppercase tracking-[.2em] text-frost-400 mb-1">Tags (koma)</label>
+              <input className="input-field w-full px-3 py-2.5 text-sm" placeholder="Linux, Bash, Tutorial…" value={form.tagsStr} onChange={e=>upd('tagsStr',e.target.value)}/>
+            </div>
+            <div className="flex items-end">
+              <label className="flex items-center gap-2 cursor-pointer select-none pb-2.5">
+                <input type="checkbox" checked={form.pinned} onChange={e=>upd('pinned',e.target.checked)} className="w-4 h-4 accent-volt"/>
+                <span className="text-frost-200 text-sm">Pin di atas</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Editor / Preview toggle */}
+          <div className="flex gap-2">
+            <button onClick={()=>setPreview(false)} className={`tab-btn pb-1.5 text-sm font-medium ${!preview?'active text-white':'text-frost-400'}`}>Editor</button>
+            <button onClick={()=>setPreview(true)}  className={`tab-btn pb-1.5 text-sm font-medium ml-2 ${preview?'active text-white':'text-frost-400'}`}>Preview</button>
+            <span className="ml-auto font-mono text-[10px] text-frost-400 self-end">Markdown didukung</span>
+          </div>
+
+          {!preview ? (
+            <textarea className="input-field w-full px-4 py-3 text-sm font-mono resize-none" rows={14}
+              placeholder={'# Judul\n\nTulis konten di sini...\n\n```bash\necho "Hello World"\n```'}
+              value={form.content} onChange={e=>upd('content',e.target.value)}/>
+          ) : (
+            <div className="input-field px-5 py-4 min-h-[280px] overflow-y-auto scrollbar-thin">
+              {form.content ? (
+                <div className="md-preview" dangerouslySetInnerHTML={{__html:renderMd(form.content)}}/>
+              ) : (
+                <div className="text-frost-400 font-mono text-sm text-center py-8">// tulis konten dulu di tab Editor</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="flex gap-3 p-6 border-t border-white/5 flex-shrink-0">
+          <button onClick={submit} className="btn-primary flex-1 py-3 rounded-xl font-semibold text-ink-950">
+            {post ? 'Simpan Perubahan' : 'Publish Post'}
+          </button>
+          <button onClick={onClose} className="btn-ghost px-6 py-3 rounded-xl text-frost-200">Batal</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   POSTS TAB (Blog / Script)
+   ============================================================ */
+function PostsTab({ posts, setPosts }){
+  const [modal, setModal] = useState(null);
+  const [view, setView] = useState(null);
+
+  const saveFn = (key, arr) => { save(key, arr); };
+  const savePost = (post) => {
+    let updated;
+    if(post.id){
+      updated = posts.map(p=>p.id===post.id ? post : p);
+    } else {
+      updated = [...posts, {...post, id:nextId(posts)}];
+    }
+    // pinned dulu
+    updated = [...updated.filter(p=>p.pinned), ...updated.filter(p=>!p.pinned)];
+    setPosts(updated);
+    saveFn(KEYS.posts, updated);
+    setModal(null);
+  };
+  const del = (id) => {
+    if(!confirm('Hapus post ini?')) return;
+    const updated = posts.filter(p=>p.id!==id);
+    setPosts(updated); saveFn(KEYS.posts, updated);
+  };
+
+  return (
+    <div className="fade-in">
+      {modal && <PostModal post={modal==='new'?null:modal} onSave={savePost} onClose={()=>setModal(null)}/>}
+      {view && (
+        <div className="fixed inset-0 modal-bg z-50 flex items-center justify-center p-4">
+          <div className="card w-full max-w-2xl max-h-[85vh] flex flex-col fade-in">
+            <div className="flex items-center justify-between p-6 border-b border-white/5">
+              <div>
+                <div className="text-white font-medium">{view.title}</div>
+                <div className="font-mono text-[10px] text-frost-400 mt-0.5">{view.type} · {view.date}</div>
+              </div>
+              <button onClick={()=>setView(null)} className="text-frost-400 hover:text-white text-xl">✕</button>
+            </div>
+            <div className="flex-1 overflow-y-auto scrollbar-thin p-6">
+              <div className="md-preview" dangerouslySetInnerHTML={{__html:renderMd(view.content)}}/>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <div className="font-mono text-[11px] tracking-[.3em] uppercase text-frost-400 mb-1">05 — Manage</div>
+          <h1 className="text-3xl font-medium text-white">Blog & Script</h1>
+        </div>
+        <button onClick={()=>setModal('new')} className="btn-primary px-5 py-2.5 rounded-xl font-semibold text-ink-950 text-sm">
+          + Tulis Post
+        </button>
+      </div>
+
+      <div className="space-y-3">
+        {posts.map(p=>(
+          <div key={p.id} className="proj-item card p-5">
+            <div className="flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl flex-shrink-0 grid place-items-center text-lg"
+                style={{background:p.type==='blog'?'rgba(167,139,250,.15)':'rgba(34,211,238,.15)'}}>
+                {p.type==='blog' ? '📝' : '💻'}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-white font-medium">{p.title}</span>
+                  {p.pinned && <span className="tag-pill" style={{background:'rgba(245,158,11,.15)',borderColor:'rgba(245,158,11,.4)',color:'#f59e0b'}}>📌 pinned</span>}
+                  <span className="tag-pill" style={{background:p.type==='script'?'rgba(34,211,238,.1)':'rgba(167,139,250,.1)',borderColor:p.type==='script'?'rgba(34,211,238,.3)':'rgba(167,139,250,.3)',color:p.type==='script'?'#22d3ee':'#a78bfa'}}>{p.type}</span>
+                </div>
+                <div className="font-mono text-[10px] text-frost-400 mt-1">{p.date} · {p.content.length} chars</div>
+                <div className="flex gap-1.5 mt-2 flex-wrap">
+                  {p.tags.map(t=><span key={t} className="tag-pill">{t}</span>)}
+                </div>
+              </div>
+              <div className="flex gap-2 flex-shrink-0 flex-wrap justify-end">
+                <button onClick={()=>setView(p)} className="btn-ghost px-3 py-1.5 rounded-lg text-xs text-frost-200">Preview</button>
+                <button onClick={()=>setModal(p)} className="btn-ghost px-3 py-1.5 rounded-lg text-xs text-frost-200">Edit</button>
+                <button onClick={()=>del(p.id)} className="px-3 py-1.5 rounded-lg text-xs text-red-400 border border-red-500/20 hover:bg-red-500/10 transition">Hapus</button>
+              </div>
+            </div>
+          </div>
+        ))}
+        {posts.length===0 && (
+          <div className="text-center py-16 text-frost-400 font-mono text-sm">// belum ada post — klik "Tulis Post"</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   MOBILE BOTTOM NAV
+   ============================================================ */
+function MobileNav({ tab, setTab }){
+  const items = [
+    { id:'dashboard', icon:'⌂', label:'Home'    },
+    { id:'projects',  icon:'◈', label:'Projects' },
+    { id:'skills',    icon:'◉', label:'Skills'   },
+    { id:'posts',     icon:'✎', label:'Blog'     },
+  ];
+  return (
+    <div className="md:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-white/5 flex">
+      {items.map(it=>(
+        <button key={it.id} onClick={()=>setTab(it.id)}
+          className={`flex-1 flex flex-col items-center gap-1 py-3 text-xs transition ${tab===it.id?'text-volt':'text-frost-400'}`}>
+          <span className="text-base">{it.icon}</span>
+          {it.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ============================================================
+   APP ROOT
+   ============================================================ */
+function App(){
+  const [authed, setAuthed] = useState(() => !!load(KEYS.auth, false));
+  const [tab, setTab] = useState('dashboard');
+  const [projects, setProjects] = useState(() => load(KEYS.projects, defaultProjects));
+  const [skills,   setSkills]   = useState(() => load(KEYS.skills,   defaultSkills));
+  const [posts,    setPosts]    = useState(() => load(KEYS.posts,    defaultPosts));
+
+  // Sync data ke localStorage setiap berubah (sudah dilakukan di masing-masing setter)
+  // Tambahan: sync ke window untuk dipakai index.html jika perlu
+  useEffect(()=>{ if(authed){ save(KEYS.projects, projects); } }, [projects]);
+  useEffect(()=>{ if(authed){ save(KEYS.skills,   skills);   } }, [skills]);
+  useEffect(()=>{ if(authed){ save(KEYS.posts,     posts);   } }, [posts]);
+
+  const logout = () => { save(KEYS.auth, false); setAuthed(false); };
+
+  if(!authed) return <LoginScreen onLogin={()=>setAuthed(true)}/>;
+
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar tab={tab} setTab={setTab} onLogout={logout}/>
+      <main className="flex-1 p-6 lg:p-10 pb-20 md:pb-10 overflow-y-auto max-w-5xl">
+        {tab==='dashboard' && <Dashboard projects={projects} skills={skills} posts={posts}/>}
+        {tab==='projects'  && <ProjectsTab projects={projects} setProjects={p=>{setProjects(p);}}/>}
+        {tab==='skills'    && <SkillsTab skills={skills} setSkills={s=>{setSkills(s);}}/>}
+        {tab==='posts'     && <PostsTab posts={posts} setPosts={p=>{setPosts(p);}}/>}
+      </main>
+      <MobileNav tab={tab} setTab={setTab}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
